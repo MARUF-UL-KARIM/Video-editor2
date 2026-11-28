@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ClipFetch — Universal Online Video Downloader</title>
+    <meta
+      name="description"
+      content="Analyze public video URLs, select genuine formats, trim clips, adjust playback speed, and download directly."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css?v=20261122" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a href="#downloader" class="brand">ClipFetch</a>
+        <nav class="topnav">
+          <a href="#downloader">Downloader</a>
+          <a href="#compatibility">Compatibility</a>
+          <a href="#hosting">Free Hosting</a>
+        </nav>
+        <button id="themeToggleBtn" type="button" class="theme-btn">Dark Mode</button>
+      </div>
+    </header>
+
+    <main class="container main-stack">
+      <section id="downloader" class="panel">
+        <h1 class="hero-title">Download, trim, and convert public online videos</h1>
+        <p class="hero-subtitle">
+          Paste a publicly accessible video page or direct media URL to inspect genuine formats,
+          trim segments, adjust playback speed, and download directly.
+        </p>
+
+        <form id="analyzeForm" class="analyze-form">
+          <div class="input-wrap">
+            <input
+              id="urlInput"
+              type="url"
+              inputmode="url"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="https://example.com/video.mp4 or supported video page URL"
+              aria-label="Video URL"
+              required
+            />
+            <button id="pasteBtn" type="button" class="paste-btn">Paste</button>
+          </div>
+          <button id="analyzeBtn" type="submit" class="primary-btn">Analyze URL</button>
+        </form>
+
+        <div class="samples-row">
+          <span>Test public URLs:</span>
+          <button
+            type="button"
+            class="sample-link"
+            data-sample-url="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+          >
+            MDN CC0 Flower (MP4, 5s)
+          </button>
+          <button
+            type="button"
+            class="sample-link"
+            data-sample-url="https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c0/Big_Buck_Bunny_4K.webm/Big_Buck_Bunny_4K.webm.360p.vp9.webm"
+          >
+            Big Buck Bunny (WebM, 360p)
+          </button>
+        </div>
+
+        <div id="analyzeError" class="alert-error hidden" role="alert"></div>
+      </section>
+
+      <section id="downloadsSection" class="panel hidden">
+        <div class="section-head">
+          <h2>Download Manager</h2>
+          <span id="jobCountText" class="mono muted">0 tasks</span>
+        </div>
+        <div id="jobsList" class="jobs-list"></div>
+      </section>
+
+      <section id="workbenchSection" class="panel hidden">
+        <div class="workbench-grid">
+          <div class="preview-col">
+            <div class="media-frame" id="mediaPreviewBox"></div>
+            <h2 id="mediaTitle" class="media-title"></h2>
+            <p id="mediaMeta" class="media-meta"></p>
+            <p id="mediaLimits" class="media-limits"></p>
+          </div>
+
+          <div class="controls-col">
+            <div class="segmented-tabs">
+              <button id="modeVideoBtn" type="button" class="seg-tab active">Video</button>
+              <button id="modeAudioBtn" type="button" class="seg-tab">Audio Only</button>
+            </div>
+
+            <div>
+              <label class="field-label">Available Streams</label>
+              <div id="formatsGrid" class="formats-grid"></div>
+            </div>
+
+            <div class="two-col">
+              <div>
+                <label class="field-label">Output Container</label>
+                <div id="containerGroup" class="btn-row"></div>
+              </div>
+              <div>
+                <label class="field-label">Playback Speed</label>
+                <div id="speedGroup" class="speed-grid"></div>
+              </div>
+            </div>
+
+            <div class="trim-box">
+              <div class="trim-header">
+                <span class="field-label" style="margin: 0">Trim Video Segment</span>
+                <button id="trimToggleBtn" type="button" class="secondary-btn">Enable Trim</button>
+              </div>
+              <div id="trimControls" class="trim-controls hidden">
+                <div class="two-col">
+                  <div>
+                    <label class="small-label" for="trimStartInput">Start (MM:SS)</label>
+                    <input id="trimStartInput" type="text" class="mono-input" value="00:00" />
+                  </div>
+                  <div>
+                    <label class="small-label" for="trimEndInput">End (MM:SS)</label>
+                    <input id="trimEndInput" type="text" class="mono-input" value="00:30" />
+                  </div>
+                </div>
+                <p id="trimSummary" class="mono small-note"></p>
+              </div>
+            </div>
+
+            <button id="startDownloadBtn" type="button" class="primary-btn full-width">
+              Download Selected Format
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section id="compatibility" class="panel">
+        <h2>Source Compatibility Matrix</h2>
+        <p class="muted">
+          Shared datacenter IPs may encounter YouTube bot checks unless configured with YTDLP_PROXY,
+          YTDLP_COOKIES_B64, or browser-exported cookies. Private, login-gated, and DRM-encrypted streams are never bypassed.
+        </p>
+      </section>
+
+      <section id="hosting" class="panel">
+        <h2>Free Hosting & Self-Hosting Summary</h2>
+        <p class="muted">
+          Hugging Face Spaces (Docker, 16 GB RAM) and Oracle Cloud Always Free VMs provide the memory needed
+          for FFmpeg stream merging and 0.5x–3x re-encoding. Serverless platforms (Vercel/Netlify) cannot run FFmpeg.
+        </p>
+      </section>
+    </main>
+
+    <script src="js/analyzer.js?v=20261122"></script>
+    <script src="js/downloader.js?v=20261122"></script>
+    <script src="js/app.js?v=20261122"></script>
+  </body>
+</html>
